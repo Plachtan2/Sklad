@@ -41,7 +41,7 @@
                         </StackPanel>
                     </Button>
 
-                    <Button Margin="15" Padding="10">
+                    <Button Margin="15" Padding="10" Command="{Binding OpenPalletsCommand}">
                         <StackPanel>
                             <Image Source="/Images/MainMenu/paleta.png" Width="48"/>
                             <TextBlock Text="Palety" FontSize="14" HorizontalAlignment="Center"/>

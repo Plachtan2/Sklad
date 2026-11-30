@@ -18,10 +18,12 @@ namespace Sklad.ViewModels
         public bool IsTablesEnabled { get; set; } = true;
 
         public ICommand OpenMaterialOverviewCommand { get; }
+        public ICommand OpenPalletsCommand { get; }
 
         public MainWindowViewModel()
         {
             OpenMaterialOverviewCommand = new RelayCommand(OpenMaterialOverview);
+            OpenPalletsCommand = new RelayCommand(OpenPallets);
         }
 
         private void OpenMaterialOverview(object? parameter)
@@ -32,6 +34,12 @@ namespace Sklad.ViewModels
             materialOverviewWindow.Show();
 
           //  MessageBox.Show("Material Overview window opened! ");
+        }
+
+        private void OpenPallets(object? parameter)
+        {
+            var palletsWindow = new PalletsWindow();
+            palletsWindow.Show();
         }
 
     }
