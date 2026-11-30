@@ -1,16 +1,161 @@
-﻿<Window x:Class="Sklad.Views.PalletsWindow"
-        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:Sklad.Views"
-        mc:Ignorable="d"
-        Title="PalletsWindow" Height="450" Width="800">
-    <Grid>
-        <ComboBox ItemsSource="{Binding PalletTypeValues}" VerticalContentAlignment="Center" HorizontalAlignment="Center"
-                  ItemTemplate="{StaticResource EnumItemTemplate}">
+﻿<mah:MetroWindow x:Class="Sklad.Views.PalletsWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                 xmlns:mah="clr-namespace:MahApps.Metro.Controls;assembly=MahApps.Metro"
+                 xmlns:local="clr-namespace:Sklad.Views"
+                 mc:Ignorable="d"
+                 Title="Palety"
+                 Height="500"
+                 Width="950">
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
 
-        </ComboBox>
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
+            <Button Margin="0,0,5,0"
+                    Padding="10,5"
+                    Command="{Binding AddCommand}"
+                    ToolTip="Přidat novou paletu">
+                <StackPanel Orientation="Horizontal">
+                    <Image Source="/Images/Icons/Add.png" Width="16" Height="16" Margin="0,0,5,0" />
+                    <TextBlock Text="Přidat" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
 
+            <Button Margin="0,0,5,0"
+                    Padding="10,5"
+                    Command="{Binding DeleteCommand}"
+                    ToolTip="Smazat vybranou paletu">
+                <StackPanel Orientation="Horizontal">
+                    <Image Source="/Images/Icons/Delete.png" Width="16" Height="16" Margin="0,0,5,0" />
+                    <TextBlock Text="Smazat" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+
+            <Button Padding="12,5"
+                    Command="{Binding SaveCommand}"
+                    CommandParameter="{Binding ElementName=PalletsGrid}"
+                    ToolTip="Uložit změny do databáze">
+                <TextBlock Text="Uložit" VerticalAlignment="Center" />
+            </Button>
+        </StackPanel>
+
+        <DataGrid x:Name="PalletsGrid"
+                  Grid.Row="1"
+                  ItemsSource="{Binding PalletsCol}"
+                  SelectedItem="{Binding SelectedPallet, Mode=TwoWay}"
+                  AutoGenerateColumns="False"
+                  CanUserAddRows="False"
+                  CanUserDeleteRows="False"
+                  SelectionMode="Single"
+                  SelectionUnit="FullRow"
+                  HeadersVisibility="All">
+            <DataGrid.RowValidationRules>
+                <DataErrorValidationRule ValidationStep="UpdatedValue" />
+            </DataGrid.RowValidationRules>
+
+            <DataGrid.Resources>
+                <Style TargetType="TextBlock">
+                    <Style.Triggers>
+                        <Trigger Property="Validation.HasError" Value="True">
+                            <Setter Property="Foreground" Value="Red" />
+                            <Setter Property="FontWeight" Value="Bold" />
+                            <Setter Property="ToolTip" Value="{Binding RelativeSource={RelativeSource Self}, Path=(Validation.Errors)[0].ErrorContent}" />
+                        </Trigger>
+                    </Style.Triggers>
+                </Style>
+
+                <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+                    <Style.Triggers>
+                        <Trigger Property="Validation.HasError" Value="True">
+                            <Setter Property="ToolTip" Value="{Binding RelativeSource={RelativeSource Self}, Path=(Validation.Errors)[0].ErrorContent}" />
+                        </Trigger>
+                    </Style.Triggers>
+                </Style>
+
+                <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
+                    <Style.Triggers>
+                        <Trigger Property="Validation.HasError" Value="True">
+                            <Setter Property="ToolTip" Value="{Binding RelativeSource={RelativeSource Self}, Path=(Validation.Errors)[0].ErrorContent}" />
+                        </Trigger>
+                    </Style.Triggers>
+                </Style>
+            </DataGrid.Resources>
+
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="ID"
+                                    Binding="{Binding PalletId}"
+                                    IsReadOnly="True"
+                                    Width="60" />
+
+                <DataGridTemplateColumn Header="Typ palety" Width="120">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Type, Converter={StaticResource EnumDescriptionConverter}}"
+                                       VerticalAlignment="Center"
+                                       Margin="4,0" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                    <DataGridTemplateColumn.CellEditingTemplate>
+                        <DataTemplate>
+                            <ComboBox ItemsSource="{Binding DataContext.PalletTypeValues, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                      SelectedItem="{Binding Type, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
+                                      ItemTemplate="{StaticResource EnumItemTemplate}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellEditingTemplate>
+                </DataGridTemplateColumn>
+
+                <DataGridTemplateColumn Header="Stav palety" Width="130">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Status, Converter={StaticResource EnumDescriptionConverter}}"
+                                       VerticalAlignment="Center"
+                                       Margin="4,0" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                    <DataGridTemplateColumn.CellEditingTemplate>
+                        <DataTemplate>
+                            <ComboBox ItemsSource="{Binding DataContext.PalletStatusValues, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                      SelectedItem="{Binding Status, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
+                                      ItemTemplate="{StaticResource EnumItemTemplate}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellEditingTemplate>
+                </DataGridTemplateColumn>
+
+                <DataGridTextColumn Header="Uložení"
+                                    Width="110"
+                                    Binding="{Binding StorageLocation, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}" />
+
+                <DataGridTemplateColumn Header="Materiál" Width="220">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Material.Name, TargetNullValue='', FallbackValue=''}"
+                                       Tag="{Binding Material, ValidatesOnDataErrors=True}"
+                                       VerticalAlignment="Center"
+                                       Margin="4,0" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                    <DataGridTemplateColumn.CellEditingTemplate>
+                        <DataTemplate>
+                            <ComboBox ItemsSource="{Binding DataContext.MaterialsCol, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                      SelectedItem="{Binding Material, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
+                                      DisplayMemberPath="Name" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellEditingTemplate>
+                </DataGridTemplateColumn>
+
+                <DataGridTextColumn Header="Množství"
+                                    Width="100"
+                                    Binding="{Binding Quantity, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, ValidatesOnExceptions=True}" />
+
+                <DataGridTextColumn Header="Komentář"
+                                    Width="*"
+                                    Binding="{Binding Comment, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}" />
+            </DataGrid.Columns>
+        </DataGrid>
     </Grid>
-</Window>
+</mah:MetroWindow>
