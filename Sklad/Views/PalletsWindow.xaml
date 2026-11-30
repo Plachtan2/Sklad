@@ -7,7 +7,10 @@
         mc:Ignorable="d"
         Title="PalletsWindow" Height="450" Width="800">
     <Grid>
-        <ComboBox ItemsSource="{Binding PalletTypeValues}"/>
+        <ComboBox ItemsSource="{Binding PalletTypeValues}" VerticalContentAlignment="Center" HorizontalAlignment="Center"
+                  ItemTemplate="{StaticResource EnumItemTemplate}">
+
+        </ComboBox>
 
     </Grid>
 </Window>
